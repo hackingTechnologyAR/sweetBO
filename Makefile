@@ -1,24 +1,20 @@
 
 
 
-CC = gcc
-CFLAGS = -Wall -Wextra -Werror -O2 -Iinclude
-TARGET = async_client
-SRCS = src/main.c src/connection.c
-OBJS = $(SRCS:.c=.o)
+# Автоматический запуск интеграционных тестов
+test: $(TARGET)
+	@echo "[*] Запуск инфраструктуры тестирования..."
+	python3 tests/mock_server.py > /dev/null 2>&1 & \
+	BACKGROUND_PID=$$! ; \
+	sleep 1 ; \
+	echo "[*] Запуск C-клиента async_client..." ; \
+	./async_client ; \
+	echo "[*] Тестирование завершено. Очистка фоновых процессов..." ; \
+	kill $$BACKGROUND_PID 2>/dev/null || true
 
-all: $(TARGET)
+.PHONY: all clean test
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-clean:
-	rm -f $(OBJS) $(TARGET)
-
-.PHONY: all clean
 
 
 
